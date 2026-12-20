@@ -1,7 +1,7 @@
-// Rope Editor: a native Windows text editor built on the persistent rope.
+// RopeEdit: a native Windows text editor built on the persistent rope.
 //
-//   RopeEditor.exe [file]
-//   RopeEditor.exe --self-test <folder>   (scripted smoke test, writes a log)
+//   RopeEdit.exe [file]
+//   RopeEdit.exe --self-test <folder>   (scripted smoke test, writes a log)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -25,7 +25,7 @@ using editor::Text;
 
 namespace {
 
-constexpr wchar_t kAppName[] = L"Rope Editor";
+constexpr wchar_t kAppName[] = L"RopeEdit";
 constexpr wchar_t kMainClass[] = L"RopeEditorMain";
 constexpr UINT WM_APP_REFRESH = WM_APP + 1;
 constexpr int IDC_EDITOR = 10;
@@ -536,7 +536,7 @@ void App::OnCommand(int id) {
         case IDM_COMPARE: CompareVersions(); break;
         case IDM_CHECK: CheckInvariants(); break;
         case IDM_ABOUT:
-            Message(L"Rope Editor\n\n"
+            Message(L"RopeEdit\n\n"
                     L"A native Windows text editor whose document is a persistent\n"
                     L"(immutable, structurally shared) AVL rope, ported to C++ from\n"
                     L"the Persistent Rope Text Engine.\n\n"

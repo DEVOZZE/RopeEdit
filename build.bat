@@ -1,5 +1,5 @@
 @echo off
-rem Build Rope Editor and run the tests.
+rem Build RopeEdit and run the tests.
 rem
 rem   build.bat            MinGW-w64 g++ (e.g. MSYS2 UCRT64 on PATH)
 rem   build.bat msvc       Visual Studio C++ (found with vswhere)
@@ -24,12 +24,12 @@ g++ %CXXFLAGS% %CORE% tests\test_main.cpp -o build\rope_tests.exe -static || exi
 build\rope_tests.exe || exit /b 1
 if /i "%~1"=="test" exit /b 0
 
-echo [g++] RopeEditor.exe
+echo [g++] RopeEdit.exe
 windres -I src\app src\app\app.rc -O coff -o build\app_res.o || exit /b 1
 g++ %CXXFLAGS% -municode -mwindows -DUNICODE -D_UNICODE -D_WIN32_WINNT=0x0A00 ^
     %CORE% src\app\edit_view.cpp src\app\main.cpp build\app_res.o ^
-    -o build\RopeEditor.exe -static -lcomctl32 -lcomdlg32 -lgdi32 -luser32 -lshell32 || exit /b 1
-echo Built build\RopeEditor.exe
+    -o build\RopeEdit.exe -static -lcomctl32 -lcomdlg32 -lgdi32 -luser32 -lshell32 || exit /b 1
+echo Built build\RopeEdit.exe
 exit /b 0
 
 rem ------------------------------------------------------------------ MSVC
@@ -56,12 +56,12 @@ echo [msvc] tests
 cl %CLFLAGS% %CORE% tests\test_main.cpp /Fe:build\msvc\rope_tests.exe || exit /b 1
 build\msvc\rope_tests.exe || exit /b 1
 
-echo [msvc] RopeEditor.exe
+echo [msvc] RopeEdit.exe
 rc /nologo /i src\app /fo build\msvc\app.res src\app\app.rc || exit /b 1
 cl %CLFLAGS% /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0A00 %CORE% src\app\edit_view.cpp src\app\main.cpp ^
-    build\msvc\app.res /Fe:build\msvc\RopeEditor.exe ^
+    build\msvc\app.res /Fe:build\msvc\RopeEdit.exe ^
     /link /SUBSYSTEM:WINDOWS /MANIFEST:NO comctl32.lib comdlg32.lib gdi32.lib user32.lib shell32.lib || exit /b 1
-echo Built build\msvc\RopeEditor.exe
+echo Built build\msvc\RopeEdit.exe
 exit /b 0
 
 :no_vs

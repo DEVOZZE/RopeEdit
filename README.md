@@ -1,4 +1,4 @@
-# Persistent Rope Text Editor
+# RopeEdit
 
 A native Windows text editor in C++20 whose document **is** a persistent rope.
 The rope is a C++ port of
@@ -46,8 +46,8 @@ Windows 10/11. Either toolchain works; `build.bat` builds the tests, runs them,
 then builds the editor.
 
 ```bat
-build.bat          :: MinGW-w64 g++ (e.g. MSYS2 UCRT64 on PATH) -> build\RopeEditor.exe
-build.bat msvc     :: Visual Studio 2019/2022 C++ tools         -> build\msvc\RopeEditor.exe
+build.bat          :: MinGW-w64 g++ (e.g. MSYS2 UCRT64 on PATH) -> build\RopeEdit.exe
+build.bat msvc     :: Visual Studio 2019/2022 C++ tools         -> build\msvc\RopeEdit.exe
 build.bat test     :: g++, tests only
 build.bat clean
 ```
@@ -55,8 +55,8 @@ build.bat clean
 Run it:
 
 ```bat
-build\RopeEditor.exe [file]
-build\RopeEditor.exe --self-test C:\some\empty\folder
+build\RopeEdit.exe [file]
+build\RopeEdit.exe --self-test C:\some\empty\folder
 ```
 
 `--self-test` is a scripted smoke test of the real window. It creates a

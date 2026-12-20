@@ -1,116 +1,117 @@
 # Persistent Rope Text Editor
 
-A desktop text editor whose document **is** a persistent rope. It is built on
+A native Windows text editor in C++20 whose document **is** a persistent rope.
+The rope is a C++ port of
 [Persistent Rope Text Engine](https://github.com/DEVOZZE/Persistent_Rope_Text_Engine):
 an immutable, structurally shared, AVL-balanced rope with version history and
 a change-proportional diff.
 
-Every keystroke creates a new immutable version of the document. Undo, redo
-and jumping anywhere in history are O(1) pointer moves. The rope diff engine
-then works out the single hunk that changed, so the editor only repaints that
-span.
+The editor draws text straight from the rope. There is no second copy of the
+document in a text widget. Every keystroke creates a new immutable version.
+Undo, redo and jumping anywhere in history are O(1) pointer moves, and the
+rope diff works out what changed.
 
 ## Features
 
-- **Rope-backed editing.** Typing, paste, cut, drag-and-drop and programmatic
-  edits are all mirrored into the rope. The rope is what gets saved.
-- **Undo groups.** A typed word, a run of backspaces, a paste, or typing over a
-  selection is one undo step, as in a normal editor.
-- **History panel (Ctrl+H).** Lists every undo group. Click any entry to jump
-  straight to that version. Grey entries are the redo tail.
+- **Rope-only storage.** Each paint reads just the visible lines from the
+  current version (O(log n) per line). Each edit is O(log n + B).
+- **Undo groups.** A typed word, a run of backspaces, a paste, or typing over
+  a selection is one undo step. Editing after an undo drops the redo tail.
+- **History panel (Ctrl+H).** Every undo group is listed. Click one to jump to
+  that version. Grey entries are the redo tail.
 - **Rope menu.**
-  - *Rope Inspector*: tree height, node count, leaf size, versions kept.
-  - *Compare Versions*: rope diff between any two versions, with timing.
-  - *Verify Rope ↔ View Sync*: checks the rope against the widget.
-- **Files.** Open and save UTF-8 or cp1252 text. CRLF/LF line endings are
-  detected and kept. Dirty tracking compares content with the rope diff, so
-  typing a character and deleting it again counts as unmodified.
-- Line numbers, word wrap, Find / Find Next (Ctrl+F / F3), Go to Line (Ctrl+G).
-- Emoji-safe (see *Design notes*).
+  - *Rope Inspector*: length, lines, tree height, node and leaf counts,
+    versions kept.
+  - *Compare Versions*: the rope diff between any two versions, with timing.
+  - *Check Rope Invariants*: weights, lengths, newline counts, heights, AVL
+    balance and leaf sizes.
+- **Files.** Opens UTF-8 (with or without a BOM), UTF-16 LE/BE and ANSI files,
+  and saves in the same encoding and the same line endings (CRLF or LF). Saving
+  writes a temporary file and then renames it over the original. Files can be
+  dropped onto the window. Typing a character and deleting it again counts as
+  unmodified, because the check uses the rope diff.
+- **Editing.**
+  - Keys: arrows, Ctrl+arrows (word by word), smart Home, End, Page Up/Down,
+    Ctrl+Backspace/Delete.
+  - Enter keeps the line's indentation.
+  - Mouse selection, double-click to select a word, Shift+click to extend.
+  - Clipboard, Find / Find Next (F3), Go to Line.
+- Line-number gutter, current-line highlight, per-monitor DPI awareness.
+- Emoji and other non-BMP characters are handled as whole characters
+  (surrogate pairs).
 
-## Running
+## Build
 
-Python 3.9+ with Tkinter (bundled with the python.org installers). There are no
-runtime dependencies.
+Windows 10/11. Either toolchain works; `build.bat` builds the tests, runs them,
+then builds the editor.
 
-```bash
-python main.py              # empty document
-python main.py notes.txt    # open a file
-python -m editor notes.txt  # same thing
+```bat
+build.bat          :: MinGW-w64 g++ (e.g. MSYS2 UCRT64 on PATH) -> build\RopeEditor.exe
+build.bat msvc     :: Visual Studio 2019/2022 C++ tools         -> build\msvc\RopeEditor.exe
+build.bat test     :: g++, tests only
+build.bat clean
 ```
 
-Tests:
+Run it:
 
-```bash
-pip install -r requirements-dev.txt
-python -m pytest -q
+```bat
+build\RopeEditor.exe [file]
+build\RopeEditor.exe --self-test C:\some\empty\folder
 ```
 
-## Keyboard shortcuts
+`--self-test` is a scripted smoke test of the real window. It creates a
+20,000-line CRLF file with emoji and drives the editor with key messages:
+typing, backspace, surrogate-pair input, arrows, undo/redo, Enter with
+indentation, save and reload, find, and history jumps. It then writes
+`self-test.log` and `screenshot.bmp` to that folder. The exit code is 0 when
+every check passes.
 
-| Action | Keys |
-|---|---|
-| New / Open / Save / Save As | Ctrl+N / Ctrl+O / Ctrl+S / Ctrl+Shift+S |
-| Undo / Redo | Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) |
-| Select all | Ctrl+A |
-| Find / Find next | Ctrl+F / F3 |
-| Go to line | Ctrl+G |
-| Toggle history panel | Ctrl+H |
-
-## Architecture
+## Layout
 
 ```
- editor/app.py        EditorApp: window, menus, history panel, status bar, files
-        |
- editor/ropetext.py   RopeText(tk.Text): the widget's Tcl command is replaced by a
-        |             proxy; every insert/delete/replace becomes a rope edit.
-        |             Undo/redo/checkout come back as one diff hunk to repaint.
-        |
- editor/buffer.py     EditorBuffer: VersionedDocument + undo groups, dirty tracking,
-        |             history labels, surrogate-safe hunks
-        |
- rope/                Persistent Rope Text Engine (vendored, unchanged)
-   core.py            build, index, concat, split, insert, delete, substring
-   versioning.py      VersionedDocument: versions[], O(1) undo/redo/checkout
-   diff.py            prefix/suffix descent that skips shared subtrees
-   node.py            immutable Leaf / Node
+include/rope/rope.hpp        immutable Node, build/concat/split/insert/erase/substring,
+src/rope/rope.cpp            line index (line_start, line_of), stats, invariant checker
+include/rope/diff.hpp        prefix/suffix diff that skips shared subtrees -> one Hunk
+src/rope/diff.cpp
+include/rope/versioning.hpp  VersionedDocument: versions[], O(1) undo/redo/checkout
+include/editor/buffer.hpp    EditorBuffer: undo groups, history labels, dirty tracking,
+src/editor/buffer.cpp        surrogate-safe hunks, line helpers
+src/app/edit_view.*          custom-drawn Win32 text control reading from the rope
+src/app/main.cpp             main window, menus, history list, status bar, file I/O, dialogs
+src/app/app.rc, resource.h   menus, shortcuts, dialogs, manifest
+tests/test_main.cpp          engine and buffer tests (no framework)
 ```
 
-### Data flow
+## How the rope was extended
 
-- **View → rope:** the `RopeText` proxy turns a Tk index into a character
-  offset (`count -chars 1.0 index`), lets Tk apply the edit, then calls
-  `EditorBuffer.insert/delete`. The buffer creates a new rope version in
-  O(log n + B) and files it into an undo group.
-- **Rope → view:** `undo`, `redo` and `checkout(k)` move the version pointer in
-  O(1). `rope.diff` compares the old and new roots and skips subtrees they share
-  by identity. The result is a hunk `(start, removed, inserted)`, and only that
-  span of the widget is rewritten.
+The C++ engine follows the Python original: B = 512 leaves, join-based AVL
+`concat`, in-leaf fast paths for insert and erase, and a three-tier diff. Each
+node also stores **how many newlines its subtree holds**. An editor needs to
+find the start of a line and the line of an offset constantly. With the count
+in every node, both are one root-to-leaf descent, O(log n + B), and no separate
+line table has to be kept in sync.
 
-## Design notes
+Text is stored as UTF-16 code units (`char16_t`), the native unit of Win32.
+Caret movement, deletion and the hunks returned by undo and redo never split a
+surrogate pair.
 
-- **Tk units.** Tk 8.6 stores text as UTF-16, so it counts an emoji as two
-  characters while Python counts it as one. The rope therefore stores text in
-  Tk units, with non-BMP characters as surrogate pairs (`editor/units.py`), so
-  offsets in the rope and the widget always match. Text is converted back to
-  real characters when saved. Tk's `+N chars` index arithmetic steps over an
-  emoji as one character, so offsets are turned into exact `line.column`
-  indices instead. Hunks are widened so they never split a surrogate pair.
-- **A Tk quirk.** A delete that runs to the end of the text and starts at the
-  beginning of a line also removes the newline before it, because the widget
-  must keep its final newline. The proxy detects this and mirrors it.
-- **Undo groups and history.** The rope keeps every keystroke as a version.
-  Groups are only a list of version indices that undo stops at. Editing after
-  an undo cuts off the redo tail, both in `VersionedDocument` and in the group
-  list.
-- **Testing.** `tests/test_buffer.py` replays random edits, undos, redos and
-  checkouts (including emoji) and compares every version with a plain-string
-  oracle. `tests/test_ropetext.py` drives a real Tk widget at random and checks
-  after every step that the rope and the view are identical.
+## Tests
+
+`tests/test_main.cpp` runs about 85,000 checks:
+
+- Random insert, erase and checkout sequences (4 leaf sizes × 8 seeds × 400
+  steps), compared against a plain `std::u16string` oracle after every step.
+  Each step also checks the invariants, `line_start`, `line_of` and `char_at`,
+  and that applying the diff to the previous version gives the new one.
+  Afterwards every kept version must still be intact (persistence).
+- Diffs of unrelated texts, and split/concat round trips.
+- Buffer: typing groups, typing pauses, backspace runs, typing over a
+  selection, edits after undo, content-based dirty tracking, surrogate
+  snapping, and a random undo/redo/checkout history (with emoji) compared
+  against an oracle.
 
 ## Credits
 
-The `rope/` package is vendored unchanged from
-[DEVOZZE/Persistent_Rope_Text_Engine](https://github.com/DEVOZZE/Persistent_Rope_Text_Engine)
-(commit `2e28557`). See that repository for its design, complexity analysis
-and benchmarks.
+The rope design is from
+[DEVOZZE/Persistent_Rope_Text_Engine](https://github.com/DEVOZZE/Persistent_Rope_Text_Engine).
+See that repository for the design write-up, complexity analysis and benchmarks.

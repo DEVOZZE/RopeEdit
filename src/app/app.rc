@@ -1,0 +1,89 @@
+#include <windows.h>
+#include "resource.h"
+
+1 24 "app.manifest"
+
+IDR_MAINMENU MENU
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&New\tCtrl+N",            IDM_NEW
+        MENUITEM "&Open...\tCtrl+O",        IDM_OPEN
+        MENUITEM "&Save\tCtrl+S",           IDM_SAVE
+        MENUITEM "Save &As...\tCtrl+Shift+S", IDM_SAVEAS
+        MENUITEM SEPARATOR
+        MENUITEM "E&xit",                   IDM_EXIT
+    END
+    POPUP "&Edit"
+    BEGIN
+        MENUITEM "&Undo\tCtrl+Z",           IDM_UNDO
+        MENUITEM "&Redo\tCtrl+Y",           IDM_REDO
+        MENUITEM SEPARATOR
+        MENUITEM "Cu&t\tCtrl+X",            IDM_CUT
+        MENUITEM "&Copy\tCtrl+C",           IDM_COPY
+        MENUITEM "&Paste\tCtrl+V",          IDM_PASTE
+        MENUITEM "Select &All\tCtrl+A",     IDM_SELECTALL
+        MENUITEM SEPARATOR
+        MENUITEM "&Find...\tCtrl+F",        IDM_FIND
+        MENUITEM "Find &Next\tF3",          IDM_FINDNEXT
+        MENUITEM "&Go to Line...\tCtrl+G",  IDM_GOTO
+    END
+    POPUP "&View"
+    BEGIN
+        MENUITEM "&History Panel\tCtrl+H",  IDM_HISTORY
+    END
+    POPUP "&Rope"
+    BEGIN
+        MENUITEM "Rope &Inspector...",      IDM_INSPECT
+        MENUITEM "&Compare Versions...",    IDM_COMPARE
+        MENUITEM "Check Rope &Invariants",  IDM_CHECK
+    END
+    POPUP "&Help"
+    BEGIN
+        MENUITEM "&About",                  IDM_ABOUT
+    END
+END
+
+IDR_ACCEL ACCELERATORS
+BEGIN
+    "N",    IDM_NEW,       VIRTKEY, CONTROL
+    "O",    IDM_OPEN,      VIRTKEY, CONTROL
+    "S",    IDM_SAVE,      VIRTKEY, CONTROL
+    "S",    IDM_SAVEAS,    VIRTKEY, CONTROL, SHIFT
+    "Z",    IDM_UNDO,      VIRTKEY, CONTROL
+    "Y",    IDM_REDO,      VIRTKEY, CONTROL
+    "Z",    IDM_REDO,      VIRTKEY, CONTROL, SHIFT
+    "X",    IDM_CUT,       VIRTKEY, CONTROL
+    "C",    IDM_COPY,      VIRTKEY, CONTROL
+    "V",    IDM_PASTE,     VIRTKEY, CONTROL
+    "A",    IDM_SELECTALL, VIRTKEY, CONTROL
+    "F",    IDM_FIND,      VIRTKEY, CONTROL
+    VK_F3,  IDM_FINDNEXT,  VIRTKEY
+    "G",    IDM_GOTO,      VIRTKEY, CONTROL
+    "H",    IDM_HISTORY,   VIRTKEY, CONTROL
+END
+
+IDD_GOTO DIALOGEX 0, 0, 200, 64
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Go to Line"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT           "", IDC_RANGE, 7, 9, 120, 9
+    EDITTEXT        IDC_LINE, 130, 7, 63, 13, ES_NUMBER | ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Go", IDOK, 89, 40, 50, 15
+    PUSHBUTTON      "Cancel", IDCANCEL, 143, 40, 50, 15
+END
+
+IDD_COMPARE DIALOGEX 0, 0, 220, 84
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Compare Versions"
+FONT 9, "MS Shell Dlg 2"
+BEGIN
+    LTEXT           "", IDC_RANGE, 7, 7, 206, 9
+    LTEXT           "From version:", -1, 7, 25, 60, 9
+    EDITTEXT        IDC_FROM, 70, 23, 50, 13, ES_NUMBER | ES_AUTOHSCROLL
+    LTEXT           "To version:", -1, 7, 43, 60, 9
+    EDITTEXT        IDC_TO, 70, 41, 50, 13, ES_NUMBER | ES_AUTOHSCROLL
+    DEFPUSHBUTTON   "Compare", IDOK, 109, 63, 50, 15
+    PUSHBUTTON      "Cancel", IDCANCEL, 163, 63, 50, 15
+END
